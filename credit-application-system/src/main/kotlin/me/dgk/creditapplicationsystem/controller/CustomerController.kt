@@ -1,5 +1,7 @@
 package me.dgk.creditapplicationsystem.controller
 
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import me.dgk.creditapplicationsystem.dto.CustomerDto
 import me.dgk.creditapplicationsystem.dto.CustomerUpdateDto
@@ -13,8 +15,10 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 
 @RestController
 @RequestMapping("/api/customers")
+@Tag(name = "Customers")
 class CustomerController(private val customerService: ICustomerService) {
 
+    @Operation(summary = "Register a customer")
     @PostMapping
     fun saveCustomer(@RequestBody @Valid customerDto: CustomerDto): ResponseEntity<CustomerView> {
         val saved: Customer = this.customerService.save(customerDto.toEntity())
@@ -23,10 +27,12 @@ class CustomerController(private val customerService: ICustomerService) {
         return ResponseEntity.created(location).body(CustomerView(saved))
     }
 
+    @Operation(summary = "Find a customer by id")
     @GetMapping("/{id}")
     fun findById(@PathVariable id: Long): ResponseEntity<CustomerView> =
         ResponseEntity.ok(CustomerView(this.customerService.findById(id)))
 
+    @Operation(summary = "Update name, income and address")
     @PatchMapping("/{id}")
     fun updateCustomer(
         @PathVariable id: Long, @RequestBody @Valid customerUpdateDto: CustomerUpdateDto
@@ -35,6 +41,7 @@ class CustomerController(private val customerService: ICustomerService) {
         return ResponseEntity.ok(CustomerView(this.customerService.save(customer)))
     }
 
+    @Operation(summary = "Delete a customer and their credits")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteCustomer(@PathVariable id: Long) = this.customerService.delete(id)

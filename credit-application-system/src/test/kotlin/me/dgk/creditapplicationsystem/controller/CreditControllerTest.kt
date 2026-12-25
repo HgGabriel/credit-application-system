@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.*
+import java.math.BigDecimal
 import java.time.LocalDate
 
 @SpringBootTest
@@ -32,7 +33,7 @@ class CreditControllerTest {
         customerId = customerRepository.save(
             Customer(
                 firstName = "Ana", lastName = "Souza", cpf = "28475934625", email = "ana@example.com",
-                password = "12345678", address = Address("01001-000", "Rua Exemplo, 10")
+                password = "12345678", income = BigDecimal("5000.00"), address = Address("01001-000", "Rua Exemplo, 10")
             )
         ).id!!
     }
@@ -43,8 +44,19 @@ class CreditControllerTest {
             .andExpect(status().isCreated)
             .andExpect(header().exists("Location"))
             .andExpect(jsonPath("$.creditValue").value(1500.75))
-            .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+            .andExpect(jsonPath("$.installmentValue").value(125.06))
+            .andExpect(jsonPath("$.status").value("APPROVED"))
             .andExpect(jsonPath("$.emailCustomer").value("ana@example.com"))
+    }
+
+    @Test
+    fun `should reject a credit whose installment is above 30 percent of the income`() {
+        val json = """{"creditValue":36000,"dayFirstInstallment":"${LocalDate.now().plusDays(10)}",
+            "numberOfInstallments":12,"customerId":$customerId}"""
+        mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(json))
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.installmentValue").value(3000.00))
+            .andExpect(jsonPath("$.status").value("REJECTED"))
     }
 
     @Test

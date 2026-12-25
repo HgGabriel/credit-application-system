@@ -1,6 +1,7 @@
 package me.dgk.creditapplicationsystem.controller
 
 import me.dgk.creditapplicationsystem.repository.CustomerRepository
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -28,6 +29,9 @@ class CustomerControllerTest {
             .andExpect(jsonPath("$.firstName").value("Ana"))
             .andExpect(jsonPath("$.cpf").value("28475934625"))
             .andExpect(jsonPath("$.password").doesNotExist())
+
+        val stored = customerRepository.findAll().first().password
+        assertThat(stored).isNotEqualTo("12345678").startsWith("$2a$")
     }
 
     @Test
@@ -41,13 +45,14 @@ class CustomerControllerTest {
     @Test
     fun `should return 400 with the invalid fields`() {
         val body = """{"firstName":"","lastName":"Souza","cpf":"123","email":"not-an-email",
-            "password":"123","zipCode":"01001-000","street":"Rua Exemplo, 10"}"""
+            "password":"123","income":-1,"zipCode":"01001-000","street":"Rua Exemplo, 10"}"""
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(body))
             .andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.details.firstName").exists())
             .andExpect(jsonPath("$.details.cpf").value("Invalid CPF"))
             .andExpect(jsonPath("$.details.email").value("Invalid email"))
             .andExpect(jsonPath("$.details.password").exists())
+            .andExpect(jsonPath("$.details.income").value("Cannot be negative"))
     }
 
     @Test
@@ -60,11 +65,12 @@ class CustomerControllerTest {
     @Test
     fun `should update the name and address`() {
         val id = createCustomer()
-        val body = """{"firstName":"Ana","lastName":"Lima","zipCode":"02002-000","street":"Rua Nova, 5"}"""
+        val body = """{"firstName":"Ana","lastName":"Lima","income":6200.50,"zipCode":"02002-000","street":"Rua Nova, 5"}"""
         mockMvc.perform(patch("$URL/$id").contentType(MediaType.APPLICATION_JSON).content(body))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.lastName").value("Lima"))
             .andExpect(jsonPath("$.street").value("Rua Nova, 5"))
+            .andExpect(jsonPath("$.income").value(6200.50))
     }
 
     @Test
@@ -82,6 +88,6 @@ class CustomerControllerTest {
     companion object {
         const val URL = "/api/customers"
         const val VALID_BODY = """{"firstName":"Ana","lastName":"Souza","cpf":"28475934625",
-            "email":"ana@example.com","password":"12345678","zipCode":"01001-000","street":"Rua Exemplo, 10"}"""
+            "email":"ana@example.com","password":"12345678","income":5000,"zipCode":"01001-000","street":"Rua Exemplo, 10"}"""
     }
 }

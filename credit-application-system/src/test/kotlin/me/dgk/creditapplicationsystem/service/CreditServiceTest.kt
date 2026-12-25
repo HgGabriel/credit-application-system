@@ -5,6 +5,7 @@ import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
 import io.mockk.junit5.MockKExtension
 import io.mockk.verify
+import me.dgk.creditapplicationsystem.ennumeration.Status
 import me.dgk.creditapplicationsystem.entity.Credit
 import me.dgk.creditapplicationsystem.entity.Customer
 import me.dgk.creditapplicationsystem.exception.BusinessException
@@ -37,7 +38,23 @@ class CreditServiceTest {
         val saved = creditService.save(credit)
 
         assertThat(saved.customer).isSameAs(customer)
+        assertThat(saved.status).isEqualTo(Status.APPROVED)
         verify(exactly = 1) { creditRepository.save(credit) }
+    }
+
+    @Test
+    fun `should reject the credit when the installment is above 30 percent of the income`() {
+        // 5000 income -> 1500 limit; 36000 in 12 installments = 3000 a month
+        val credit = Credit(
+            creditValue = BigDecimal("36000.00"),
+            dayFirstInstallment = LocalDate.now().plusDays(10),
+            numberOfInstallments = 12,
+            customer = customer
+        )
+        every { customerService.findById(1L) } returns customer
+        every { creditRepository.save(credit) } returns credit
+
+        assertThat(creditService.save(credit).status).isEqualTo(Status.REJECTED)
     }
 
     @Test

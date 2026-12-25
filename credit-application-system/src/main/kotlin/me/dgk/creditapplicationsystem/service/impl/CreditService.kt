@@ -1,5 +1,6 @@
 package me.dgk.creditapplicationsystem.service.impl
 
+import me.dgk.creditapplicationsystem.analysis.CreditAnalysis
 import me.dgk.creditapplicationsystem.entity.Credit
 import me.dgk.creditapplicationsystem.exception.BusinessException
 import me.dgk.creditapplicationsystem.exception.NotFoundException
@@ -15,8 +16,10 @@ class CreditService(
 ) : ICreditService {
     override fun save(credit: Credit): Credit {
         this.validateDayFirstInstallment(credit.dayFirstInstallment)
+        val owner = customerService.findById(credit.customer?.id!!)
         credit.apply {
-            customer = customerService.findById(credit.customer?.id!!)
+            customer = owner
+            status = CreditAnalysis.evaluate(creditValue, numberOfInstallments, owner.income)
         }
         return this.creditRepository.save(credit)
     }

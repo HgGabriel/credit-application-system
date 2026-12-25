@@ -16,22 +16,37 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.springframework.security.crypto.password.PasswordEncoder
+import java.math.BigDecimal
 import java.util.Optional
 
 @ExtendWith(MockKExtension::class)
 class CustomerServiceTest {
     @MockK lateinit var customerRepository: CustomerRepository
+    @MockK lateinit var passwordEncoder: PasswordEncoder
     @InjectMockKs lateinit var customerService: CustomerService
 
     @Test
-    fun `should save a customer`() {
+    fun `should hash the password of a new customer`() {
         val customer = buildCustomer()
+        every { passwordEncoder.encode("12345678") } returns "hashed"
         every { customerRepository.save(any()) } returns customer
 
         val saved = customerService.save(customer)
 
-        assertThat(saved).isSameAs(customer)
+        assertThat(saved.password).isEqualTo("hashed")
         verify(exactly = 1) { customerRepository.save(customer) }
+    }
+
+    @Test
+    fun `should not hash the password again on update`() {
+        val customer = buildCustomer(id = 1L).apply { password = "already-hashed" }
+        every { customerRepository.save(any()) } returns customer
+
+        customerService.save(customer)
+
+        assertThat(customer.password).isEqualTo("already-hashed")
+        verify(exactly = 0) { passwordEncoder.encode(any()) }
     }
 
     @Test
@@ -77,6 +92,7 @@ class CustomerServiceTest {
             cpf = "28475934625",
             email = "ana@example.com",
             password = "12345678",
+            income = BigDecimal("5000.00"),
             address = Address(zipCode = "01001-000", street = "Rua Exemplo, 10"),
             id = id
         )
