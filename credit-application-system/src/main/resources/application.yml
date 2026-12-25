@@ -1,3 +1,6 @@
+server:
+  port: ${PORT:8080}
+
 spring:
   datasource:
     url: jdbc:h2:mem:credit_application_system_db
@@ -5,6 +8,7 @@ spring:
     password: 1234
   jpa:
     show-sql: true
+    open-in-view: false
     hibernate:
       properties:
         hibernate.format_sql: true
@@ -15,3 +19,8 @@ spring:
       settings:
         trace: false
         web-allow-others: false
+
+springdoc:
+  swagger-ui:
+    operations-sorter: method
+    tags-sorter: alpha

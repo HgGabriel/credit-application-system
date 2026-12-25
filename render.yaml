@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: credit-application-system
+    runtime: docker
+    plan: free
+    rootDir: credit-application-system
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /v3/api-docs
+    autoDeploy: true

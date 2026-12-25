@@ -1,0 +1,10 @@
+# Public demo profile: in-memory data that resets on every restart, no H2 console, quiet logs
+spring:
+  jpa:
+    show-sql: false
+  h2:
+    console:
+      enabled: false
+
+server:
+  forward-headers-strategy: framework

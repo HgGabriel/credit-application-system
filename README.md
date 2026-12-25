@@ -27,6 +27,17 @@ The API starts at `http://localhost:8080`.
 - Swagger UI: http://localhost:8080/swagger-ui/index.html
 - H2 console: http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:credit_application_system_db`)
 
+### With Docker
+
+```bash
+cd credit-application-system
+docker build -t credit-application-system .
+docker run -p 8080:8080 credit-application-system
+```
+
+The image runs the `demo` profile: data lives in memory and resets on every restart, and the H2 console is off.
+`render.yaml` deploys the same image to Render's free plan, where the root URL opens Swagger UI.
+
 ## Endpoints
 
 | Method | Path | What it does |
